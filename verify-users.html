@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verificar Usuários - CRM Agro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 900px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    h1 {
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #718096;
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+
+    .button {
+      background: linear-gradient(135deg, #2ecc71 0%, #27ae60 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(46, 204, 113, 0.4);
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .results {
+      display: none;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .user-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    .user-table th {
+      background: #f7fafc;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #2d3748;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .user-table td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .user-table tr:hover {
+      background: #f7fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .badge-agente { background: #e3f2fd; color: #1976d2; }
+    .badge-gerente { background: #f3e5f5; color: #7b1fa2; }
+    .badge-suporte { background: #e8f5e9; color: #388e3c; }
+    .badge-financeiro { background: #fff3e0; color: #f57c00; }
+
+    .success-icon {
+      color: #48bb78;
+      font-size: 20px;
+    }
+
+    .count {
+      font-size: 48px;
+      font-weight: 700;
+      color: #2ecc71;
+      text-align: center;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>✅ Verificar Usuários</h1>
+    <p class="subtitle">Confirme que os usuários de teste foram criados corretamente</p>
+
+    <button class="button" onclick="verifyUsers()">
+      Verificar Usuários Criados
+    </button>
+
+    <div class="loading" id="loading">
+      Verificando...
+    </div>
+
+    <div class="results" id="results">
+      <div class="count" id="count">0</div>
+      <p style="text-align: center; color: #718096; margin-bottom: 20px;">
+        usuários encontrados
+      </p>
+      <table class="user-table">
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Perfil</th>
+            <th>Telefone</th>
+          </tr>
+        </thead>
+        <tbody id="userList"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'https://zkyjjcbrfjnldejwnrkb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpreWpqY2JyZmpubGRlanducmtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgwODE5MDksImV4cCI6MjA4MzY1NzkwOX0.CrlSRwQ9XFUik5T2N7OqzRrrmfZWzCuzM7ZpyMGKc00';
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    window.verifyUsers = async function() {
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      const userList = document.getElementById('userList');
+      const count = document.getElementById('count');
+
+      loading.classList.add('show');
+      results.classList.remove('show');
+
+      try {
+        const testEmails = [
+          'agente@crmagro.com',
+          'gerente@crmagro.com',
+          'suporte@crmagro.com',
+          'financeiro@crmagro.com'
+        ];
+
+        const { data: profiles, error } = await supabase
+          .from('profiles')
+          .select('*')
+          .in('email', testEmails)
+          .order('role');
+
+        if (error) throw error;
+
+        count.textContent = profiles.length;
+
+        userList.innerHTML = profiles.map(profile => {
+          const roleClass = profile.role.replace('_', '-');
+          const roleLabel = {
+            'agente': 'Agente',
+            'gerente': 'Gerente',
+            'suporte': 'Suporte',
+            'suporte_financeiro': 'Financeiro'
+          }[profile.role];
+
+          return `
+            <tr>
+              <td><span class="success-icon">✓</span></td>
+              <td><strong>${profile.full_name}</strong></td>
+              <td>${profile.email}</td>
+              <td><span class="badge badge-${roleClass}">${roleLabel}</span></td>
+              <td>${profile.phone}</td>
+            </tr>
+          `;
+        }).join('');
+
+        results.classList.add('show');
+      } catch (error) {
+        alert('Erro ao verificar usuários: ' + error.message);
+      } finally {
+        loading.classList.remove('show');
+      }
+    };
+  </script>
+</body>
+</html>

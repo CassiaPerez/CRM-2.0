@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar Usuários de Teste - CRM Agro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      max-width: 800px;
+      width: 100%;
+      padding: 40px;
+    }
+
+    h1 {
+      color: #2d3748;
+      margin-bottom: 10px;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #718096;
+      margin-bottom: 30px;
+      font-size: 16px;
+    }
+
+    .button {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .button:active {
+      transform: translateY(0);
+    }
+
+    .button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(102, 126, 234, 0.3);
+      border-radius: 50%;
+      border-top-color: #667eea;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .results {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .results.show {
+      display: block;
+    }
+
+    .summary {
+      background: #f7fafc;
+      border-left: 4px solid #667eea;
+      padding: 20px;
+      margin-bottom: 20px;
+      border-radius: 8px;
+    }
+
+    .summary h2 {
+      color: #2d3748;
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+
+    .stat {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: #4a5568;
+    }
+
+    .stat-value {
+      font-weight: 600;
+      color: #2d3748;
+    }
+
+    .user-card {
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .user-card.success {
+      border-left: 4px solid #48bb78;
+    }
+
+    .user-card.error {
+      border-left: 4px solid #f56565;
+    }
+
+    .user-card.exists {
+      border-left: 4px solid #ed8936;
+    }
+
+    .user-email {
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 4px;
+    }
+
+    .user-status {
+      font-size: 14px;
+      color: #718096;
+      margin-bottom: 8px;
+    }
+
+    .credentials {
+      background: #f7fafc;
+      padding: 12px;
+      border-radius: 6px;
+      margin-top: 12px;
+      font-size: 14px;
+    }
+
+    .credentials-title {
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+    }
+
+    .credential-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .credential-item:last-child {
+      border-bottom: none;
+    }
+
+    .credential-label {
+      color: #718096;
+    }
+
+    .credential-value {
+      font-family: 'Courier New', monospace;
+      color: #2d3748;
+      font-weight: 600;
+    }
+
+    .error-message {
+      background: #fed7d7;
+      color: #c53030;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🌱 Criar Usuários de Teste</h1>
+    <p class="subtitle">CRM Agro - Sistema de Gestão Comercial</p>
+
+    <button class="button" id="createBtn" onclick="createUsers()">
+      Criar 4 Usuários de Teste
+    </button>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <p style="margin-top: 10px;">Criando usuários...</p>
+    </div>
+
+    <div class="error-message" id="error"></div>
+
+    <div class="results" id="results">
+      <div class="summary" id="summary"></div>
+      <div id="userList"></div>
+      <div class="credentials" id="credentials"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://zkyjjcbrfjnldejwnrkb.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpreWpqY2JyZmpubGRlanducmtiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjgwODE5MDksImV4cCI6MjA4MzY1NzkwOX0.CrlSRwQ9XFUik5T2N7OqzRrrmfZWzCuzM7ZpyMGKc00';
+
+    async function createUsers() {
+      const createBtn = document.getElementById('createBtn');
+      const loading = document.getElementById('loading');
+      const results = document.getElementById('results');
+      const error = document.getElementById('error');
+
+      createBtn.disabled = true;
+      loading.classList.add('show');
+      results.classList.remove('show');
+      error.classList.remove('show');
+
+      try {
+        const response = await fetch(`${SUPABASE_URL}/functions/v1/create-test-users`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${SUPABASE_ANON_KEY}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        const data = await response.json();
+
+        if (!data.success) {
+          throw new Error(data.error || 'Erro ao criar usuários');
+        }
+
+        displayResults(data);
+        results.classList.add('show');
+      } catch (err) {
+        error.textContent = `❌ Erro: ${err.message}`;
+        error.classList.add('show');
+      } finally {
+        loading.classList.remove('show');
+        createBtn.disabled = false;
+      }
+    }
+
+    function displayResults(data) {
+      const summary = document.getElementById('summary');
+      const userList = document.getElementById('userList');
+      const credentials = document.getElementById('credentials');
+
+      summary.innerHTML = `
+        <h2>📊 Resumo</h2>
+        <div class="stat">
+          <span>Total de Usuários:</span>
+          <span class="stat-value">${data.summary.total}</span>
+        </div>
+        <div class="stat">
+          <span>Criados com Sucesso:</span>
+          <span class="stat-value" style="color: #48bb78;">${data.summary.created}</span>
+        </div>
+        <div class="stat">
+          <span>Já Existiam:</span>
+          <span class="stat-value" style="color: #ed8936;">${data.summary.already_exists}</span>
+        </div>
+        <div class="stat">
+          <span>Erros:</span>
+          <span class="stat-value" style="color: #f56565;">${data.summary.errors}</span>
+        </div>
+      `;
+
+      userList.innerHTML = data.results.map(user => {
+        const statusClass = user.status === 'success' ? 'success' :
+                           user.status === 'already_exists' ? 'exists' : 'error';
+        const statusIcon = user.status === 'success' ? '✅' :
+                          user.status === 'already_exists' ? '⚠️' : '❌';
+
+        return `
+          <div class="user-card ${statusClass}">
+            <div class="user-email">${statusIcon} ${user.email}</div>
+            <div class="user-status">${user.message}</div>
+            ${user.role ? `<div style="color: #667eea; font-weight: 600;">Perfil: ${user.role}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      credentials.innerHTML = `
+        <div class="credentials-title">🔑 Credenciais de Acesso</div>
+        ${data.credentials.map(cred => `
+          <div class="credential-item">
+            <span class="credential-label">${cred.role}</span>
+            <span class="credential-value">${cred.email} / ${cred.password}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+  </script>
+</body>
+</html>
